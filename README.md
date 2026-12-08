@@ -1,6 +1,6 @@
 # kolam
 
-One-line (sikku) kolams from spanning trees. Generate them, check them, draw them, animate them.
+Kolam/ Rangoli is a traditional South Indian art form. This library focuses on sikku (one stroke) kolam, which is a single stroke drawn around dots arranged in a grid.
 
 ```python
 import kolam
@@ -21,6 +21,22 @@ the pictures and videos go to `examples/output/`. See `examples/README.md` for t
 cd examples
 python 01_quickstart.py
 ```
+### A few examples of what you can build with this library:
+
+| Example | Preview |
+|---|---|
+| Square with 4-fold symmetry | ![Square C4 kolam](kolam_gallery_images/kolam_gallery/01_square_c4.png) |
+| Diamond kolam | ![Diamond kolam](kolam_gallery_images/kolam_gallery/02_diamond.png) |
+| Staggered kolam | ![Staggered kolam](kolam_gallery_images/kolam_gallery/03_staggered.png) |
+| Heart kolam | ![Heart kolam](kolam_gallery_images/kolam_gallery/04_heart.png) |
+| Circle kolam | ![Circle kolam](kolam_gallery_images/kolam_gallery/05_circle.png) |
+| Frame | ![Kolam frame](kolam_gallery_images/kolam_gallery/06_frame.png) |
+| Sharp style with tree | ![Sharp tree kolam](kolam_gallery_images/kolam_gallery/07_sharp_tree.png) |
+| Tile doctor: before | ![Kolam before repair](kolam_gallery_images/kolam_gallery/08_doctor_before.png) |
+| Tile doctor: after | ![Kolam after repair](kolam_gallery_images/kolam_gallery/09_doctor_after.png) |
+| Tree gates | ![Kolam tree gates](kolam_gallery_images/kolam_gallery/10_tree_gates.png) |
+| Tree gates reel | [Watch the 9:16 MP4](kolam_gallery_images/kolam_gallery/11_tree_gates_reel_9x16.mp4) |
+| Stroke animation | ![Kolam stroke animation](kolam_gallery_images/kolam_gallery/12_stroke.gif) |
 
 ## The idea
 
@@ -75,20 +91,22 @@ kolam.generate(7, must=[((3, 3), (4, 3))], avoid=[((0, 0), (1, 0))])
 ```
 
 Symmetries: `none`, `mirror` (left-right), `mirror_y`, `c2` (half turn), `c4` (quarter turns), `d2` (both mirrors).
+![none,mirror,mirror_y, cyclic symmetries c2 and c4, dihedral symmetry d2](image.png)
 The library tells you when a symmetry is impossible, and why:
 
 * Turns need the centre of the shape to be a dot (for example, an odd-sized square).
 * A diagonal mirror is never possible: it would force a cycle.
 * Staggered layouts cannot use mirrors, for the same reason. Use `c2` or `c4`.
 
-Your own tree:
+Example of kolam from tree:
 
 ```python
 k = kolam.from_tree(3, [((0, 0), (1, 0)), ((1, 0), (2, 0)), ((1, 0), (1, 1)), ((1, 1), (1, 2)),
                         ((0, 1), (1, 1)), ((1, 1), (2, 1)), ((0, 2), (1, 2)), ((1, 2), (2, 2))])
 ```
+![alt text](image-1.png)
 
-`from_tree` raises `TreeError` with the reason: the edge that closes a cycle, or the dots that are not joined.
+In case the spanning tree is invalid, the `from_tree` function raises a `TreeError` with the reason: the edge that closes a cycle, or the dots that are not joined.
 
 ## Inspect
 
@@ -110,7 +128,7 @@ Primitives: `circle` (no gate open), `a` (1), `b` (2 next to each other), `c` (2
 ## Text formats
 
 ```python
-code = k.code                  # "K1.AQAAAAcH________Aek49ZiX6lu7Hh0J"
+code = k.code                  
 kolam.from_code(code)          # the same kolam
 
 print(k.ascii())               # the tree as text
@@ -230,66 +248,11 @@ Formats: `.mp4` (H.264), `.webm` (VP9, transparency), `.mov` (ProRes 4444, trans
 kolam.count_trees(kolam.Layout.square(5))   # 557568000 one-line kolams on a 5 x 5 grid
 ```
 
-## Scope
+## Background
+I was inspired by https://mathnomad.in/articles/kolams-on-a-square/
+The spanning tree algorithm used here is based on J. B. Kruskal, *On the shortest spanning subtree of a graph and the traveling salesman problem*, Proceedings of the AMS 7(1), 48–50, 1956.
 
-* Kolams on grid dots with 4 gates per dot, drawn as one closed line.
-* Broken-line kolams and other kolam families are not covered.
-
-## Background and references
-
-### Where the idea comes from
-
-The rule in this library ("open a gate on each tree edge, and the loops merge into one") is a known
-fact from knot theory and from the study of mirror curves. This library applies it to sikku kolams
-and makes it easy to use. The sources below explain the same idea from different sides.
-
-**Mirror curves (the closest match to this library).** Paulus Gerdes found that many Tamil threshold
-designs and Tchokwe (Angola) sand drawings can be made by bouncing a light ray between two-sided mirrors
-placed on a grid. Slavik Jablan wrote down the rule this library depends on: a mirror placed where two
-different curves cross joins them into one curve, and a mirror placed where one curve crosses itself can
-split it in two. A spanning tree is exactly a choice that only ever joins different curves.
-
-- P. Gerdes, *On ethnomathematical research and symmetry*, Symmetry: Culture and Science 1(2), 154–170, 1990.
-- P. Gerdes, [*Mirror designs and mirror curves*](https://www.mi.sanu.ac.rs/vismath/paulus/pg1.htm) (Visual Mathematics).
-- P. Gerdes, [*Lunda Geometry: Mirror Curves, Designs, Knots, Polyominoes, Patterns, Symmetries*](https://www.sahistory.org.za/sites/default/files/archive-files3/paulus_gerdes_lunda_geometry_mirror_curves_desbook4you.pdf), 2007.
-- S. Jablan, [*Mirror Curves*](https://www.mi.sanu.ac.rs/vismath/mir/mir.htm) (Visual Mathematics), and [*Mirror Curves*, Bridges 2001](https://archive.bridgesmathart.org/2001/bridges2001-233.html).
-- S. Jablan, L. Radović, R. Sazdanović, A. Zeković, [*Mirror-Curves and Knot Mosaics*](https://arxiv.org/abs/1106.3784), 2011.
-
-**Knot theory: medial graphs and spanning trees.** Put a crossing on every edge of a planar graph and you
-get its *medial graph*, which is a knot or link diagram. Choosing, edge by edge, whether to cross or to
-turn back is called resolving the diagram, and the resolutions with a single loop correspond to spanning
-trees. Celtic knotwork is built the same way.
-
-- M. B. Thistlethwaite, *A spanning tree expansion of the Jones polynomial*, Topology 26(3), 297–309, 1987.
-- D. S. Silver, S. G. Williams, [*On the Component Number of Links from Plane Graphs*](https://arxiv.org/abs/1408.6815), 2014. Gives the number of loops when *every* gate is open (for example, an n × n grid gives n loops).
-- J. L. Gross, T. W. Tucker, [*A Celtic Framework for Knots and Links*](https://link.springer.com/article/10.1007/s00454-010-9257-0), Discrete & Computational Geometry 46, 2011.
-- E. D. Demaine, M. L. Demaine, P. Taslakian, G. T. Toussaint, *Sand drawings and Gaussian graphs*, Journal of Mathematics and the Arts 1(2), 125–132, 2007.
-
-### Kolam mathematics and computing
-
-- M. Ascher, [*The Kolam Tradition*](https://doi.org/10.1511/2002.13.56), American Scientist 90(1), 2002. A good first read.
-- G. Siromoney, R. Siromoney, K. Krithivasan, *Array grammars and kolam*, Computer Graphics and Image Processing 3, 63–82, 1974. The first computer-science work on kolams.
-- K. Yanagisawa, S. Nagata, *Fundamental Study on Design System of Kolam Pattern*, Forma 22, 31–46, 2007. Square unit tiles with "crossing" or "not crossing" between neighbour dots: the same tile idea used here.
-- Y. Ishimoto, *Solving infinite kolam in knot theory*, Forma 22, 15–30, 2007.
-- T. Robinson, *Extended pasting scheme for kolam pattern generation*, Forma 22, 55–64, 2007.
-- [*How Many Loops Kolam Loop Pattern Consists of*](https://www.researchgate.net/publication/283671221_How_Many_Loops_Kolam_Loop_Pattern_Consists_of), Forma 30, 9–18, 2015. Counts loops with matrices on the medial graph, and shows how to change a multi-loop kolam into a single-loop one.
-- V. Gopalan, B. K. VanLeeuwen, [*A Topological Approach to Creating any Pulli Kolam, an Artform from Southern India*](https://arxiv.org/abs/1503.02130), Forma 30, 35–41, 2015. Loops around dots joined by bonds.
-- V. Gopalan, [*Symmetry Classification and Enumeration of Square-Tile Sikku Kolams*](https://arxiv.org/abs/2304.14134), 2023. Counts square-tile sikku kolams in each symmetry class.
-- T. Bharathi, S. D. Sharma, et al., [*Kolam Simulation using Angles at Lattice Points*](https://arxiv.org/abs/2307.02144), 2023. Single-loop (Brahmamudi) kolams as turning angles at each dot, drawn with turtle moves.
-- S. Naranan, [*Kolam Designs Based on Fibonacci Numbers, Part IV: Evolution of Loops*](https://www.researchgate.net/publication/316487781_KOLAM_DESIGNS_BASED_ON_FIBONACCI_NUMBERS_Part_IV_Evolution_of_Loops_KOLAM_DESIGNS_BASED_ON_FIBONACCI_NUMBERS_Part_IV_Evolution_of_Loops). Splicing modules into a single loop.
-- S. K. Chakraborty, A. Manna, [*Extending Hridaya Kolam to Even-Ordered Dot Patterns and Their Applications*](https://arxiv.org/abs/2507.02874), 2025, and [*Extending Hridaya Kolam to Multiple Loops*](https://arxiv.org/abs/2510.18907), 2025. Eulerian circuits for radial kolams.
-- N.-H. Tran, T. Waring, S. Atmaca, B. A. Beheim, [*Entropy trade-offs in artistic design: A case study of Tamil kolam*](https://doi.org/10.1017/ehs.2021.14), Evolutionary Human Sciences 3, e23, 2021. 3,139 real kolams by 192 women.
-- [*Pulli Kolam: A Traditional South Indian Craft Practice for Representing Data*](https://arxiv.org/abs/2603.02343), 2026.
-
-### Algorithms used in the code
-
-- J. B. Kruskal, *On the shortest spanning subtree of a graph and the traveling salesman problem*, Proceedings of the AMS 7(1), 48–50, 1956. Random trees (`method="fast"`), and symmetric trees by running it on edge orbits.
-- D. B. Wilson, *Generating random spanning trees more quickly than the cover time*, STOC 1996, 296–303. Uniform random trees (`method="uniform"`).
-- G. Kirchhoff, 1847, the matrix-tree theorem: the number of spanning trees is a determinant of the graph's Laplacian (`count_trees`).
-- E. H. Bareiss, *Sylvester's identity and multistep integer-preserving Gaussian elimination*, Mathematics of Computation 22, 565–578, 1968. Exact integer determinants in `count_trees`.
-- C. Jordan, *Sur les assemblages de lignes*, Journal für die reine und angewandte Mathematik 70, 185–190, 1869. Every tree has a centre (one dot or one edge), which is why some symmetries are impossible.
-
-### Other kolam software
+### Other kolam software to explore:
 
 - [nhtran93/kolam](https://github.com/nhtran93/kolam) (R): makes, analyses and plots kolams from recorded drawing gestures; from the Tran et al. study.
 - [SureshReddy-31/KolamGenV2](https://github.com/SureshReddy-31/KolamGenV2) (Python app): kolam recognition and generation; includes a spanning-tree-based sikku generator.
@@ -302,19 +265,7 @@ trees. Celtic knotwork is built the same way.
 - [Random Symmetrical Kolam Generator](https://www.oocities.org/gokulmuthu/gen.html) (JavaScript).
 - [Kolam AI Generator](https://huggingface.co/spaces/Rishab7310/kolam-ai-generator) (Hugging Face demo).
 
-### What this library adds
 
-The spanning-tree rule itself is not new (see above). This library packages it so that the one-line
-guarantee comes for free: symmetric trees on any dot shape (including staggered rows), clear reasons
-when a symmetry or a tree is impossible, a tile reader that diagnoses and repairs hand drawings, exact
-counting, and drawings and stroke videos that can also show the tree and the gates.
-
-## Tests
-
-```
-pip install ".[dev]"
-pytest
-```
 
 ## Licence
 

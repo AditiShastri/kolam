@@ -17,6 +17,7 @@ Layout.from_mask, Layout.from_dots or Layout.preset.
 from __future__ import annotations
 
 import math
+import textwrap
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
@@ -145,10 +146,22 @@ class Layout:
 
     @classmethod
     def from_mask(cls, mask, name: str = "mask") -> "Layout":
-        """A text mask ('X' or 'o' = dot) or a 2D list of 0/1 (square layout)."""
+        """A text mask or a 2D list of 0/1 (square layout).
+
+        In a text mask, '.' is a dot and '_' is an empty spot; each line is one
+        row, top to bottom. Spaces also count as empty, and the text may be
+        indented. Any other character is refused, so a typo cannot silently
+        remove a dot.
+        """
         if isinstance(mask, str):
-            lines = [ln for ln in mask.strip("\n").splitlines()]
-            grid = [[ch in "Xxo#*1●" for ch in ln] for ln in lines]
+            lines = textwrap.dedent(mask.strip("\n")).splitlines()
+            for r, ln in enumerate(lines):
+                for c, ch in enumerate(ln):
+                    if ch not in "._ ":
+                        raise LayoutError(
+                            f"mask line {r + 1}, column {c + 1} has {ch!r}: use '.' for a dot "
+                            "and '_' for an empty spot")
+            grid = [[ch == "." for ch in ln] for ln in lines]
         else:
             grid = [[bool(v) for v in row] for row in mask]
         dots = frozenset((x, y) for y, row in enumerate(grid) for x, v in enumerate(row) if v)

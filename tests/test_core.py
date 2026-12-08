@@ -74,11 +74,11 @@ def test_presets_all_work():
 
 def test_disconnected_mask_is_refused():
     with pytest.raises(LayoutError, match="separate groups"):
-        Layout.from_mask("X.X")
+        Layout.from_mask("._.")
 
 
 def test_mask_with_hole():
-    k = kolam.generate(mask="XXXXX\nXX.XX\nXXXXX", seed=2)
+    k = kolam.generate(mask=".....\n.._..\n.....", seed=2)
     assert len(k.layout) == 14 and k.strokes == 1
 
 
@@ -215,3 +215,14 @@ def test_examples_run(tmp_path):
     for script in ("01_quickstart.py", "04_your_own_tree.py", "05_tile_doctor.py", "08_counting_and_steps.py"):
         r = subprocess.run([sys.executable, str(ex / script)], capture_output=True, text=True, env=env, timeout=120)
         assert r.returncode == 0, script + "\n" + r.stderr
+
+
+def test_mask_notation():
+    lay = Layout.from_mask("""
+        ..___..
+        .......
+    """)
+    assert len(lay) == 11
+    assert Layout.from_mask("...\n._.\n...").dots == Layout.from_mask([[1, 1, 1], [1, 0, 1], [1, 1, 1]]).dots
+    with pytest.raises(LayoutError, match="use '.' for a dot"):
+        Layout.from_mask("XXX")

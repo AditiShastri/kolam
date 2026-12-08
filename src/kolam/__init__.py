@@ -20,7 +20,7 @@ from .tiles import PRIMITIVES, TileError
 from .textio import CodeError
 from .tree import TreeError, check_tree, is_tree, random_tree, symmetric_tree
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Kolam", "Layout", "generate", "from_tree", "from_tiles", "from_code", "from_ascii",

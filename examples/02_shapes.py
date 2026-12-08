@@ -16,14 +16,14 @@ examples = {
     "staggered_rows": kolam.generate(rows=[1, 2, 3, 4, 3, 2, 1], seed=2),
     # a rectangle
     "rectangle": kolam.generate(width=9, height=5, seed=3),
-    # a text mask: X = dot, . = no dot (holes are fine)
+    # a text mask: . = dot, _ = empty (holes are fine)
     "mask_with_hole": kolam.generate(mask="""
-XXXXXXX
-XXXXXXX
-XX...XX
-XX...XX
-XXXXXXX
-XXXXXXX
+.......
+.......
+..___..
+..___..
+.......
+.......
 """, seed=4),
     # built-in presets
     "heart": kolam.generate(shape="heart", size=13, seed=5),
@@ -41,6 +41,6 @@ for name, k in examples.items():
 
 # A shape whose dots are not all connected cannot be one line:
 try:
-    kolam.generate(mask="XX.XX")
+    kolam.generate(mask=".._..")
 except kolam.LayoutError as e:
     print("\nrefused as expected:", e)

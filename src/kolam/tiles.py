@@ -70,7 +70,7 @@ def flags_nesw(gates: Iterable[int]) -> str:
 
 
 def parse_tile(tok: str) -> Optional[Set[int]]:
-    """Gate set from 'b1', 'o' (circle), '0110' (N E S W flags); '.' or '-' = no dot."""
+    """Gate set from 'b1', 'o' (circle), '0110' (N E S W flags); '_' (also '.' or '-') = no dot."""
     t = tok.strip()
     if t in (".", "-", "_"):
         return None

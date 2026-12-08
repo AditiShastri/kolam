@@ -58,7 +58,7 @@ class Kolam:
         return {d: tile_code(g) for d, g in self.gates.items()}
 
     def tile_grid(self, flags: bool = False) -> str:
-        """The tiles as text, one row per line ('.' where there is no dot)."""
+        """The tiles as text, one row per line ('_' where there is no dot)."""
         if self.layout.kind != "square":
             raise LayoutError("tile_grid() is for square layouts")
         xs = [d[0] for d in self.layout.dots]
@@ -72,7 +72,7 @@ class Kolam:
                 if (x, y) in g:
                     cells.append(flags_nesw(g[(x, y)]) if flags else tile_code(g[(x, y)]))
                 else:
-                    cells.append(".")
+                    cells.append("_")
             rows.append(" ".join(c.ljust(width) for c in cells).rstrip())
         return "\n".join(rows)
 
@@ -251,7 +251,7 @@ def generate(n: Optional[int] = None, *, rows=None, shape: Optional[str] = None,
     """Make a random one-line kolam.
 
     Layout (give one): n (square), width/height, rows=[1,3,5,3,1], shape="diamond",
-    mask="..X..", dots=[(x, y), ...] or layout=Layout(...).
+    mask="_._\n...\n_._", dots=[(x, y), ...] or layout=Layout(...).
 
     symmetry: none, mirror, mirror_y, c2, c4, d2.
     method:   "fast" (Kruskal) or "uniform" (every tree equally likely; no symmetry).
