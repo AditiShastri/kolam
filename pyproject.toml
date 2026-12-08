@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kolam"
+version = "0.1.0"
+description = "One-line (sikku) kolams from spanning trees: generate, check, draw and animate."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Aditi Shastri"}]
+keywords = ["kolam", "rangoli", "sikku", "pulli kolam", "generative art", "spanning tree", "graph theory"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Intended Audience :: Education",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/<your-username>/kolam"
+Issues = "https://github.com/<your-username>/kolam/issues"
+
+[project.optional-dependencies]
+image = ["pillow>=9.1"]
+dev = ["pillow>=9.1", "pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
